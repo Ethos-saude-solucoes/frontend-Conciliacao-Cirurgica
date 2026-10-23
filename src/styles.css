@@ -1,0 +1,118 @@
+/* Global tokens. Component styling is handled by the Mantine theme (src/shared/theme). */
+:root {
+  --app-bg: oklch(0.982 0.005 247);
+  --app-navy: oklch(0.36 0.15 262);
+  --app-blue: oklch(0.55 0.18 256);
+  --app-green: oklch(0.67 0.15 168);
+  --app-line: oklch(0.93 0.013 255);
+  --app-gradient-brand: linear-gradient(
+    150deg,
+    var(--app-navy) 0%,
+    var(--app-blue) 70%,
+    var(--app-green) 140%
+  );
+  --app-gradient-soft:
+    radial-gradient(circle at 0% 0%, oklch(0.78 0.1 250 / 0.18), transparent 30%),
+    radial-gradient(circle at 100% 0%, oklch(0.67 0.15 168 / 0.12), transparent 32%);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--app-bg);
+}
+
+.app-header {
+  background: oklch(1 0 0 / 0.9);
+  backdrop-filter: blur(14px);
+}
+
+.brand-panel {
+  background: var(--app-gradient-brand);
+  color: oklch(1 0 0);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -40% auto;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  border: 1px solid oklch(1 0 0 / 0.15);
+}
+
+.soft-bg {
+  background: var(--app-bg) var(--app-gradient-soft);
+}
+
+.logo-chip {
+  background: oklch(1 0 0);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+}
+
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Option A — soft row backgrounds. Values come from tokens in src/shared/theme/rowTones.ts
+   (temporary intensity selector writes them to :root). */
+:root {
+  --row-red: #fff0f1;
+  --row-green: #ecfdf3;
+  --row-amber: #fff7e6;
+  --row-neutral: #ffffff;
+}
+.row-red > td {
+  background: var(--row-red);
+}
+.row-green > td {
+  background: var(--row-green);
+}
+.row-amber > td {
+  background: var(--row-amber);
+}
+.row-neutral > td {
+  background: var(--row-neutral);
+}
+.row-red > td,
+.row-green > td,
+.row-amber > td,
+.row-neutral > td {
+  border-bottom: 1px solid #e2e8f0;
+}
+.row-red:hover > td {
+  background: color-mix(in srgb, var(--row-red), #000 5%);
+}
+.row-green:hover > td {
+  background: color-mix(in srgb, var(--row-green), #000 5%);
+}
+.row-amber:hover > td {
+  background: color-mix(in srgb, var(--row-amber), #000 5%);
+}
+.row-neutral:hover > td {
+  background: #f6f9fc;
+}
+.app-main {
+  min-width: 0;
+  overflow-x: hidden;
+}
+.list-filters label {
+  padding-left: 2px;
+}
+
+@media (min-width: 48em) {
+  .surgery-search {
+    grid-column: span 2;
+  }
+}
