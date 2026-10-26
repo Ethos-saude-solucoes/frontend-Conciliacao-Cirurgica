@@ -4,7 +4,13 @@ import { ArrowLeft } from "lucide-react";
 import { DivergenceTable } from "@/features/divergences/DivergenceTable";
 import { useSession } from "@/features/auth/session";
 import { SurgeryInfoCard } from "@/features/surgeries/SurgeryInfo";
-import { occurrencesOf, operationalIndicator } from "@/domain/rules/surgery";
+import { isClinicalRole, ROLE_LABEL } from "@/domain/models/types";
+import {
+  isLinkedTo,
+  professionalIdOf,
+  occurrencesOf,
+  operationalIndicator,
+} from "@/domain/rules/surgery";
 import { useConciliation } from "@/infrastructure/repositories";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { ErrorState, RoleGate } from "@/shared/ui/States";
@@ -23,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/cirurgias/$id")({
     ],
   }),
   component: () => (
-    <RoleGate allow={["farmacia", "chefia"]}>
+    <RoleGate allow={["farmacia", "chefia", "cirurgiao", "anestesista"]}>
       <SurgeryDetail />
     </RoleGate>
   ),
@@ -33,7 +39,13 @@ function SurgeryDetail() {
   const { id } = Route.useParams();
   const user = useSession();
   const { surgeries, occurrences, resolutions } = useConciliation();
-  const surgery = surgeries.find((s) => s.id === id);
+  const clinical = !!user && isClinicalRole(user.role);
+  const surgery = surgeries.find(
+    (s) =>
+      s.id === id &&
+      (!clinical ||
+        (user && isClinicalRole(user.role) && isLinkedTo(s, user.role, professionalIdOf(user)))),
+  );
   if (!surgery)
     return (
       <ErrorState title="Cirurgia não encontrada" description="Verifique o código informado." />
@@ -47,7 +59,7 @@ function SurgeryDetail() {
         actions={
           <Button
             component={Link}
-            to="/cirurgias"
+            to={clinical ? "/minhas-cirurgias" : "/cirurgias"}
             variant="default"
             leftSection={<ArrowLeft size={16} />}
           >
@@ -64,12 +76,9 @@ function SurgeryDetail() {
       <DivergenceTable
         occurrences={occurrencesOf(surgery.id, occurrences)}
         resolutions={resolutions}
-        canResolve={surgery.performed}
-        professional={
-          user
-            ? `${user.name} (${user.role === "farmacia" ? "Farmácia" : "Chefia de Enfermagem"})`
-            : undefined
-        }
+        canResolve={!clinical && surgery.performed}
+        showHistory={!clinical}
+        professional={user ? `${user.name} (${ROLE_LABEL[user.role]})` : undefined}
       />
     </Stack>
   );

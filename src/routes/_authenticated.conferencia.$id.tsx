@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Alert, Button, Group, Modal, Stack, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, CheckCircle2, ClipboardCopy, Info } from "lucide-react";
@@ -59,6 +59,7 @@ function Verification() {
     );
 
   const state = surgeonState(surgery, occurrences, resolutions, verifications, role, pid!);
+  if (state === "pending") return <Navigate to="/cirurgias/$id" params={{ id }} replace />;
   const elig = verificationEligibility(state);
   const verification = verifications.find(
     (v) => v.surgeryId === surgery.id && v.role === role && v.professionalId === pid,
@@ -145,11 +146,7 @@ function Verification() {
           permanecem disponíveis para consulta.
         </Alert>
       ) : elig.reason ? (
-        <Alert
-          color={state === "pending" ? "red" : "gray"}
-          icon={<Info size={16} />}
-          title="Conferência indisponível"
-        >
+        <Alert color="gray" icon={<Info size={16} />} title="Conferência indisponível">
           {elig.reason}
         </Alert>
       ) : (

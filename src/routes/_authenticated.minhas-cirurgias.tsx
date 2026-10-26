@@ -147,6 +147,7 @@ function MySurgeries() {
               size="xs"
               leftSection={<X size={14} />}
               onClick={() => {
+                setSort({ key: "scheduledAt", dir: "desc" });
                 setQ("");
                 setFrom("");
                 setTo("");
@@ -219,9 +220,14 @@ function MySurgeries() {
                     <Table.Td style={{ whiteSpace: "nowrap" }}>
                       <Button
                         renderRoot={(props) => (
-                          <Link to="/conferencia/$id" params={{ id: s.id }} {...props} />
+                          <Link
+                            to={pending > 0 ? "/cirurgias/$id" : "/conferencia/$id"}
+                            params={{ id: s.id }}
+                            {...props}
+                          />
                         )}
                         size="xs"
+                        w={132}
                         variant={state === "awaiting_verification" ? "filled" : "light"}
                         color={state === "awaiting_verification" ? "yellow" : "ethos"}
                         leftSection={

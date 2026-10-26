@@ -94,6 +94,7 @@ export function SurgeryList() {
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PAGE, current * PAGE);
   const reset = () => {
+    setSort({ key: "scheduledAt", dir: "desc" });
     setQ("");
     setFrom("");
     setTo("");
@@ -177,21 +178,11 @@ export function SurgeryList() {
                 <SortableTh k="code" sort={sort} onSort={setSort}>
                   Código
                 </SortableTh>
-                <SortableTh k="procedure" sort={sort} onSort={setSort}>
-                  Procedimento
-                </SortableTh>
-                <SortableTh k="scheduledAt" sort={sort} onSort={setSort}>
-                  Data e horário
-                </SortableTh>
-                <SortableTh k="surgeonName" sort={sort} onSort={setSort}>
-                  Cirurgião
-                </SortableTh>
-                <SortableTh k="nurseName" sort={sort} onSort={setSort}>
-                  Enfermagem
-                </SortableTh>
-                <SortableTh k="room" sort={sort} onSort={setSort}>
-                  Sala
-                </SortableTh>
+                <Table.Th>Procedimento</Table.Th>
+                <Table.Th>Data e horário</Table.Th>
+                <Table.Th>Cirurgião</Table.Th>
+                <Table.Th>Enfermagem</Table.Th>
+                <Table.Th>Sala</Table.Th>
                 <SortableTh k="indicator" sort={sort} onSort={setSort}>
                   Situação
                 </SortableTh>
