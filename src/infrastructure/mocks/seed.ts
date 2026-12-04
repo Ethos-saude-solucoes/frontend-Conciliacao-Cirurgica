@@ -14,13 +14,10 @@ export const REFERENCE_DATE = "2026-10-20T12:00:00";
 export const SURGEONS = [
   { id: "cir-01", name: "Dr. Rafael Moreira" },
   { id: "cir-02", name: "Dra. Helena Duarte" },
-  { id: "cir-03", name: "Dr. Marcos Tavares" },
-  { id: "cir-04", name: "Dra. Juliana Prado" },
 ];
 export const ANESTHETISTS = [
   { id: "ane-01", name: "Dra. Beatriz Sampaio" },
   { id: "ane-02", name: "Dr. Eduardo Kato" },
-  { id: "ane-03", name: "Dra. Fernanda Lins" },
 ];
 export const NURSES = [
   "Enf. Patrícia Lopes",
@@ -29,6 +26,9 @@ export const NURSES = [
   "Enf. Diego Fontes",
   "Enf. Camila Rocha",
 ];
+const CIRCULATING_NURSE_IDS = new Map(
+  NURSES.map((name, index) => [name, `circ-${String(index + 1).padStart(2, "0")}`]),
+);
 export const ROOMS = ["Sala 01", "Sala 02", "Sala 03", "Sala 04", "Sala 05", "Sala 06"];
 export const PROCEDURES = [
   "Mastectomia",
@@ -136,7 +136,8 @@ export function buildSeed(): ConciliationSnapshot {
     const perDay = day.getUTCDay() === 0 ? (rand() < 0.15 ? 1 : 0) : rand() < 0.42 ? int(1, 2) : 0;
     for (let k = 0; k < perDay; k++) {
       seq += 1;
-      const surgeon = SURGEONS[(seq + int(0, 3)) % SURGEONS.length]!;
+      const randomizedSurgeon = SURGEONS[(seq + int(0, 3)) % SURGEONS.length]!;
+      const surgeon = seq <= 2 ? SURGEONS[0]! : randomizedSurgeon;
       const hour = rand() < 0.1 ? int(0, 23) : int(7, 19);
       const scheduledAt = localIso(day, hour, pick([0, 15, 30, 45]));
       const itemCount = int(4, 7);
@@ -150,7 +151,8 @@ export function buildSeed(): ConciliationSnapshot {
         requiresVerificationObservation: c.obs === true,
       }));
       // Derived from seq (not rand) so the rest of the seed stays identical.
-      const anesthetist = ANESTHETISTS[(seq * 5) % ANESTHETISTS.length]!;
+      const anesthetist =
+        seq <= 2 ? ANESTHETISTS[0]! : ANESTHETISTS[(seq * 5) % ANESTHETISTS.length]!;
       const surgery: Surgery = {
         id: `cx-${String(seq).padStart(4, "0")}`,
         code: `CC-2026-${String(seq).padStart(4, "0")}`,
@@ -164,7 +166,21 @@ export function buildSeed(): ConciliationSnapshot {
         ],
         anesthetistId: anesthetist.id,
         anesthetistName: anesthetist.name,
-        nurseName: pick(NURSES),
+        ...(() => {
+          // Keep the seeded rand() call for sequence compatibility, while guaranteeing
+          // one demo surgery for each of the five circulating nurse accounts.
+          const randomizedNurseName = pick(NURSES);
+          const nurseName =
+            seq <= 2 ? NURSES[0]! : seq <= NURSES.length ? NURSES[seq - 1]! : randomizedNurseName;
+          const circulatingNurseId = CIRCULATING_NURSE_IDS.get(nurseName);
+          return {
+            nurseName,
+            ...(circulatingNurseId
+              ? { circulatingNurseId, circulatingNurseIds: [circulatingNurseId] }
+              : {}),
+          };
+        })(),
+        headNurseId: "u-head-nurse",
         room: pick(ROOMS),
         // Derived from seq (not rand) so the rest of the seed stays identical.
         patientName: `${PATIENT_FIRST[(seq * 7) % PATIENT_FIRST.length]} ${PATIENT_LAST[(seq * 3) % PATIENT_LAST.length]} ${PATIENT_LAST[(seq * 11 + 4) % PATIENT_LAST.length]}`,

@@ -6,7 +6,7 @@ import type {
   User,
   Verification,
 } from "../models/types";
-import { CATEGORY_LABEL } from "../models/types";
+import { CATEGORY_LABEL, isClinicalRole } from "../models/types";
 import { divergenceBalance } from "./divergence";
 
 /** Indicator used by Farmácia / Chefia listings. */
@@ -54,7 +54,7 @@ export function operationalIndicator(
 /** Professional id of the user for the given clinical role (surgeonId / anesthetistId). */
 export function professionalIdOf(user: User | null | undefined): string | undefined {
   if (!user) return undefined;
-  if (user.role === "cirurgiao") return user.surgeonId;
+  if (user.role === "cirurgiao" || user.role === "medico") return user.surgeonId;
   if (user.role === "anestesista") return user.anesthetistId;
   return undefined;
 }
@@ -66,11 +66,29 @@ export function isLinkedTo(
   professionalId: string | undefined,
 ) {
   if (!professionalId) return false;
-  return role === "cirurgiao"
+  return role === "cirurgiao" || role === "medico"
     ? surgery.surgeonId === professionalId ||
         (surgery.surgeonIds?.includes(professionalId) ?? false)
     : surgery.anesthetistId === professionalId ||
         (surgery.anesthetistIds?.includes(professionalId) ?? false);
+}
+
+/** Returns whether the signed-in user may see this surgery in their linked-surgery view. */
+export function isSurgeryLinkedToUser(surgery: Surgery, user: User): boolean {
+  if (user.role === "farmacia" || user.role === "chefia") return true;
+  if (user.role === "chefia_enfermagem") return !!user.id && surgery.headNurseId === user.id;
+  if (isClinicalRole(user.role)) {
+    const professionalId = professionalIdOf(user);
+    return isLinkedTo(surgery, user.role, professionalId);
+  }
+  if (user.role !== "enfermagem_circulante") return false;
+
+  const nurseId = user.circulatingNurseId;
+  return (
+    (nurseId !== undefined && surgery.circulatingNurseId === nurseId) ||
+    (nurseId !== undefined && (surgery.circulatingNurseIds?.includes(nurseId) ?? false)) ||
+    surgery.nurseName === user.name
+  );
 }
 
 /** Individual conference: matching a role alone must never close another professional's work. */
