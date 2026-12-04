@@ -37,6 +37,14 @@ export function SurgeonStateBadge({ value }: { value: SurgeonState }) {
   );
 }
 
+export function SurgeryPerformedBadge({ performed }: { performed: boolean }) {
+  return (
+    <Badge color={performed ? "ethosGreen" : "gray"}>
+      {performed ? "REALIZADA" : "NÃO REALIZADA"}
+    </Badge>
+  );
+}
+
 export function DivergenceBadge({ value }: { value: DivergenceStatus }) {
   const color = { pendente: "red", parcial: "orange", resolvida: "ethosGreen" }[value];
   return <Badge color={color}>{DIVERGENCE_STATUS_LABEL[value]}</Badge>;

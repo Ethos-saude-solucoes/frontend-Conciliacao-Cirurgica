@@ -23,7 +23,9 @@ import {
 import { useState, type ReactNode } from "react";
 import {
   CATEGORY_LABEL,
+  ROLE_LABEL,
   type ItemCategory,
+  type NursingScanObservation,
   type Surgery,
   type UsedItem,
 } from "@/domain/models/types";
@@ -118,6 +120,9 @@ export function ItemsTable({
   title,
   copy,
   selection,
+  observations,
+  items: itemsOverride,
+  showItemIds = false,
 }: {
   surgery: Surgery;
   category?: ItemCategory;
@@ -126,8 +131,13 @@ export function ItemsTable({
   copy?: { enabled: boolean; reason?: string | null; onCopy: (item: UsedItem) => Promise<boolean> };
   /** When provided (with copy), shows a selection checkbox column. Selection is only for copying. */
   selection?: { selected: ReadonlySet<string>; onChange: (next: Set<string>) => void };
+  /** Read-only nursing notes filtered by surgeryId and itemId. */
+  observations?: readonly NursingScanObservation[];
+  items?: readonly (UsedItem & { displayId?: string })[];
+  showItemIds?: boolean;
 }) {
-  const items = category ? surgery.items.filter((i) => i.category === category) : surgery.items;
+  const sourceItems = itemsOverride ?? surgery.items;
+  const items = category ? sourceItems.filter((i) => i.category === category) : sourceItems;
   const sel = copy && selection ? selection : undefined;
   const selectable = !!copy?.enabled;
   const allSelected = !!sel && items.length > 0 && items.every((i) => sel.selected.has(i.id));
@@ -148,7 +158,7 @@ export function ItemsTable({
       {items.length === 0 ? (
         <EmptyState title="Nenhum item registrado" />
       ) : (
-        <Table.ScrollContainer minWidth={560}>
+        <Table.ScrollContainer minWidth={showItemIds ? 1050 : observations ? 720 : 560}>
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -165,9 +175,12 @@ export function ItemsTable({
                     />
                   </Table.Th>
                 )}
-                <Table.Th>Item</Table.Th>
+                {showItemIds && <Table.Th>Código/ID</Table.Th>}
+                <Table.Th>{showItemIds ? "Nome" : "Item"}</Table.Th>
                 {!category && <Table.Th>Categoria</Table.Th>}
                 <Table.Th ta="right">Quantidade</Table.Th>
+                {showItemIds && <Table.Th>Unidade de medida</Table.Th>}
+                {observations && <Table.Th>Observações</Table.Th>}
                 {copy && (
                   <Table.Th ta="center" w={80}>
                     Copiar
@@ -176,35 +189,65 @@ export function ItemsTable({
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {items.map((i) => (
-                <Table.Tr key={i.id}>
-                  {sel && (
-                    <Table.Td>
-                      <Checkbox
-                        aria-label={`Selecionar ${i.name}`}
-                        checked={sel.selected.has(i.id)}
-                        disabled={!selectable}
-                        onChange={() => toggle(i.id)}
-                      />
+              {items.map((i) => {
+                const itemObservations = (observations ?? [])
+                  .filter((note) => note.surgeryId === surgery.id && note.itemId === i.id)
+                  .sort(
+                    (first, second) => Date.parse(first.createdAt) - Date.parse(second.createdAt),
+                  );
+                return (
+                  <Table.Tr key={i.id}>
+                    {sel && (
+                      <Table.Td>
+                        <Checkbox
+                          aria-label={`Selecionar ${i.name}`}
+                          checked={sel.selected.has(i.id)}
+                          disabled={!selectable}
+                          onChange={() => toggle(i.id)}
+                        />
+                      </Table.Td>
+                    )}
+                    {showItemIds && (
+                      <Table.Td>{("displayId" in i && i.displayId) || i.id}</Table.Td>
+                    )}
+                    <Table.Td>{i.name}</Table.Td>
+                    {!category && <Table.Td>{CATEGORY_LABEL[i.category]}</Table.Td>}
+                    <Table.Td ta="right" fw={600}>
+                      {showItemIds ? i.quantity : `${i.quantity} ${i.unit}`}
                     </Table.Td>
-                  )}
-                  <Table.Td>{i.name}</Table.Td>
-                  {!category && <Table.Td>{CATEGORY_LABEL[i.category]}</Table.Td>}
-                  <Table.Td ta="right" fw={600}>
-                    {i.quantity} {i.unit}
-                  </Table.Td>
-                  {copy && (
-                    <Table.Td ta="center">
-                      <CopyItemButton
-                        item={i}
-                        enabled={copy.enabled}
-                        disabledReason={copy.reason}
-                        onCopy={copy.onCopy}
-                      />
-                    </Table.Td>
-                  )}
-                </Table.Tr>
-              ))}
+                    {showItemIds && <Table.Td>{i.unit}</Table.Td>}
+                    {observations && (
+                      <Table.Td>
+                        {itemObservations.length === 0 ? (
+                          <Text size="sm" c="dimmed">
+                            Nenhuma observação registrada
+                          </Text>
+                        ) : (
+                          itemObservations.map((note) => (
+                            <Stack key={note.id} gap={0} mb="xs">
+                              <Text size="sm">{note.text}</Text>
+                              <Text size="xs" c="dimmed">
+                                {note.authorName} · {ROLE_LABEL[note.authorRole]} ·{" "}
+                                {formatDateTime(note.createdAt)}
+                              </Text>
+                            </Stack>
+                          ))
+                        )}
+                      </Table.Td>
+                    )}
+                    {copy && (
+                      <Table.Td ta="center">
+                        <CopyItemButton
+                          item={i}
+                          enabled={copy.enabled}
+                          disabledReason={copy.reason}
+                          onCopy={copy.onCopy}
+                        />
+                      </Table.Td>
+                    )}
+                  </Table.Tr>
+                );
+              })}
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>

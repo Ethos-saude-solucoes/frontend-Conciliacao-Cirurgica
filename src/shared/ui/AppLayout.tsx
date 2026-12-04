@@ -23,7 +23,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { isClinicalRole, ROLE_LABEL, type User } from "@/domain/models/types";
+import { isLinkedSurgeryRole, ROLE_LABEL, type User } from "@/domain/models/types";
 import { applyRowIntensity } from "@/shared/theme/rowTones";
 import { session } from "@/features/auth/session";
 import { BrandLogos } from "./Brand";
@@ -45,12 +45,12 @@ const SURGEON_NAV: NavItem[] = [
 
 export function AppLayout({ user, children }: { user: User; children: ReactNode }) {
   useEffect(() => {
-    applyRowIntensity(isClinicalRole(user.role) ? "leve" : "atual");
+    applyRowIntensity(isLinkedSurgeryRole(user.role) ? "leve" : "atual");
   }, [user.role]);
   const [expanded, setExpanded] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const items = isClinicalRole(user.role)
+  const items = isLinkedSurgeryRole(user.role)
     ? SURGEON_NAV
     : STAFF_NAV.filter((item) => item.to !== "/historico");
   const initials = user.name

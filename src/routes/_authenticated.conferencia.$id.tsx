@@ -1,24 +1,24 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Alert, Button, Group, Modal, Stack, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { ArrowLeft, CheckCircle2, ClipboardCopy, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Info } from "lucide-react";
 import { useState } from "react";
 import {
-  formatItemLine,
-  formatItemList,
   isLinkedTo,
   professionalIdOf,
   surgeonState,
   verificationEligibility,
 } from "@/domain/rules/surgery";
-import { isClinicalRole, ROLE_LABEL, type UsedItem } from "@/domain/models/types";
+import { isClinicalRole, ROLE_LABEL } from "@/domain/models/types";
 import { useSession } from "@/features/auth/session";
-import { ItemsTable, SurgeryInfoCard } from "@/features/surgeries/SurgeryInfo";
+import { SurgeryInfoCard } from "@/features/surgeries/SurgeryInfo";
 import { repository, useConciliation } from "@/infrastructure/repositories";
 import { formatDateTime } from "@/shared/lib/format";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { ErrorState, RoleGate } from "@/shared/ui/States";
 import { SurgeonStateBadge } from "@/shared/ui/StatusBadges";
+import { MedicalNursingScansTable } from "@/features/scanning/MedicalNursingScansTable";
+import { AnesthesiaScansTable } from "@/features/scanning/AnesthesiaScansTable";
 
 export const Route = createFileRoute("/_authenticated/conferencia/$id")({
   head: () => ({
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/conferencia/$id")({
     ],
   }),
   component: () => (
-    <RoleGate allow={["cirurgiao", "anestesista"]}>
+    <RoleGate allow={["medico", "cirurgiao", "anestesista"]}>
       <Verification />
     </RoleGate>
   ),
@@ -47,7 +47,7 @@ function Verification() {
   const user = useSession();
   const { surgeries, occurrences, resolutions, verifications } = useConciliation();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const role = user && isClinicalRole(user.role) ? user.role : "cirurgiao";
+  const role = user && isClinicalRole(user.role) ? user.role : "medico";
   const pid = professionalIdOf(user);
   const surgery = surgeries.find((s) => s.id === id && isLinkedTo(s, role, pid));
   if (!surgery)
@@ -59,49 +59,12 @@ function Verification() {
     );
 
   const state = surgeonState(surgery, occurrences, resolutions, verifications, role, pid!);
-  if (state === "pending") return <Navigate to="/cirurgias/$id" params={{ id }} replace />;
+  if (state === "pending" && role !== "anestesista")
+    return <Navigate to="/cirurgias/$id" params={{ id }} replace />;
   const elig = verificationEligibility(state);
   const verification = verifications.find(
     (v) => v.surgeryId === surgery.id && v.role === role && v.professionalId === pid,
   );
-
-  async function copyItem(item: UsedItem) {
-    if (!elig.canCopy) return false; // enforced in the action, not only on the button
-    try {
-      await navigator.clipboard.writeText(formatItemLine(item));
-      notifications.show({
-        color: "ethosGreen",
-        title: "Item copiado",
-        message: formatItemLine(item),
-      });
-      return true;
-    } catch {
-      notifications.show({
-        color: "red",
-        title: "Falha ao copiar",
-        message: "O navegador bloqueou o acesso à área de transferência.",
-      });
-      return false;
-    }
-  }
-
-  async function copy() {
-    if (!elig.canCopy) return;
-    try {
-      await navigator.clipboard.writeText(formatItemList(surgery!));
-      notifications.show({
-        color: "ethosGreen",
-        title: "Lista copiada",
-        message: "Os materiais utilizados foram copiados para a área de transferência.",
-      });
-    } catch {
-      notifications.show({
-        color: "red",
-        title: "Falha ao copiar",
-        message: "O navegador bloqueou o acesso à área de transferência.",
-      });
-    }
-  }
 
   function verify() {
     if (!elig.canVerify) return setConfirmOpen(false);
@@ -157,18 +120,6 @@ function Verification() {
       )}
 
       <Group>
-        <Tooltip label={elig.reason} disabled={elig.canCopy} multiline w={280}>
-          <span>
-            <Button
-              variant="light"
-              leftSection={<ClipboardCopy size={16} />}
-              disabled={!elig.canCopy}
-              onClick={copy}
-            >
-              Copiar lista de materiais
-            </Button>
-          </span>
-        </Tooltip>
         <Tooltip label={elig.reason} disabled={elig.canVerify} multiline w={280}>
           <span>
             <Button
@@ -183,11 +134,19 @@ function Verification() {
         </Tooltip>
       </Group>
 
-      <ItemsTable
-        surgery={surgery}
-        title="Materiais e medicamentos utilizados"
-        copy={{ enabled: elig.canCopy, reason: elig.reason, onCopy: copyItem }}
-      />
+      {user?.role === "medico" || user?.role === "cirurgiao" ? (
+        <MedicalNursingScansTable
+          surgery={surgery}
+          canCopy={elig.canCopy}
+          copyDisabledReason={elig.reason}
+        />
+      ) : (
+        <AnesthesiaScansTable
+          surgery={surgery}
+          canCopy={elig.canCopy}
+          copyDisabledReason={elig.reason}
+        />
+      )}
 
       <Modal
         opened={confirmOpen}
