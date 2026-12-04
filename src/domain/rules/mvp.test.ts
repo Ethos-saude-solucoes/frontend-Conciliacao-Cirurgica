@@ -106,6 +106,32 @@ describe("Verificações da Farmácia", () => {
 });
 
 describe("Conferência individual", () => {
+  it("permits anesthetist confirmation only when performed without pending divergences", () => {
+    const performedWithoutPending = fresh(false);
+    const performedWithPending = fresh(true);
+    const notPerformed = fresh(false, false);
+
+    expect(state(performedWithoutPending, "c", "anestesista")).toBe("awaiting_verification");
+    expect(
+      verificationEligibility(state(performedWithoutPending, "c", "anestesista")).canVerify,
+    ).toBe(true);
+    expect(state(performedWithPending, "c", "anestesista")).toBe("pending");
+    expect(verificationEligibility(state(performedWithPending, "c", "anestesista")).canVerify).toBe(
+      false,
+    );
+    expect(state(notPerformed, "c", "anestesista")).toBe("not_performed");
+    expect(verificationEligibility(state(notPerformed, "c", "anestesista")).canVerify).toBe(false);
+
+    performedWithoutPending.verifySurgery("s", "anestesista", "c");
+    expect(state(performedWithoutPending, "c", "anestesista")).toBe("verified");
+    expect(
+      verificationEligibility(state(performedWithoutPending, "c", "anestesista")),
+    ).toMatchObject({
+      canCopy: false,
+      canVerify: false,
+    });
+  });
+
   it.each([
     ["a", "cirurgiao"],
     ["b", "cirurgiao"],
