@@ -1,80 +1,41 @@
-# Conciliação Cirúrgica
+# Conciliacao-Cirurgica
 
-Sistema web de apoio à conciliação cirúrgica em ambiente hospitalar. A aplicação reúne informações de cirurgias, rastreia insumos e medicamentos bipados, apoia o preenchimento da documentação clínica e a conferência assistencial e médica, e mantém recursos para análise de divergências.
+Sistema de conciliação cirúrgica para acompanhamento de cirurgias, divergências, conferências e indicadores históricos.
 
-O sistema contempla os perfis de **Chefia de Enfermagem**, **Enfermagem Circulante**, **Cirurgião / Profissional Médico** e **Anestesista**, com telas e ações ajustadas ao vínculo de equipe e ao perfil. As verificações de perfil na interface controlam visibilidade e experiência de uso; autorização efetiva em produção deverá ser aplicada pelo back-end.
+MVP demonstrativo com dados fictícios. A autenticação e as permissões são simuladas no navegador e não são adequadas para uso hospitalar em produção. Não há backend, envio real de e-mails ou integração hospitalar.
 
-## Stack tecnológica
+Consulte a [entrega e o roteiro de homologação](docs/ENTREGA_FRONTEND.md) para regras, validações, limitações e pendências.
 
-- **React 19** e **TypeScript** com verificação estrita de tipos
-- **Vite** para desenvolvimento e build
-- **TanStack Router** para roteamento
-- **Mantine UI** para componentes e interface
-- **jsPDF** para geração client-side de documentos institucionais em formato A4
-- **Vitest** e **Testing Library** para testes
+## Validação local
 
-## Arquitetura
-
-O projeto separa regras de negócio, contratos e detalhes de implementação para facilitar a evolução da aplicação. A estrutura atual segue camadas e prepara a adoção de **Arquitetura Hexagonal (Ports & Adapters)**:
-
-- **`src/domain/` — domínio e Ports:** modelos, entidades, regras clínicas e contratos de repositório. É o núcleo puro do sistema, sem dependências externas nem dependência de interface ou infraestrutura. `OriginalOccurrence` representa a ocorrência original e deve permanecer invariável; resoluções e verificações são registros separados, com histórico append-only onde aplicável.
-- **`src/infrastructure/` — Adapters:** implementações atuais dos repositórios, dados simulados e persistência local via `localStorage`, além dos geradores de PDF. Essa camada traduz os contratos do domínio para os mecanismos concretos usados pela aplicação.
-- **`src/features/` e `src/routes/` — aplicação e interface:** fluxos clínicos, componentes de tela, formulários e modais, organizados por funcionalidade e expostos pelas rotas.
-- **`src/shared/` — recursos compartilhados:** tema, componentes de interface e utilitários comuns.
-
-### Integração futura com back-end
-
-A persistência atual com `localStorage` e mocks é um adaptador temporário para validar fluxos e regras de negócio. Na integração com APIs REST, back-end e prontuário eletrônico, os adaptadores de infraestrutura serão substituídos por implementações que atendam aos mesmos Ports do domínio. Assim, as regras e modelos do domínio podem ser preservados enquanto a origem e o destino dos dados evoluem. A autorização de produção também deverá ser garantida pelo servidor, independentemente dos controles visuais por perfil.
-
-## Funcionalidades implementadas
-
-- Listagem de cirurgias filtrada por vínculo de equipe e perfil.
-- Formulário institucional **SAEP** e registro de **Saída de Sala**, com validações, bloqueio de edição após finalização e exportação de documentos em PDF A4.
-- Listagem consolidada de **Bipagens da Enfermagem**, com atualização automática simulada, tratamento de falhas de sincronização e observações por item em histórico append-only, limitadas a 200 caracteres.
-- Tela de **Conferência Médica**, com seleção múltipla, cópia formatada, justificativas da enfermagem em modo somente leitura e bloqueio após a conferência.
-- Acompanhamento de divergências e registros relacionados, preservando as ocorrências originais para consulta histórica.
-
-## Requisitos
-
-- Node.js compatível com as dependências do projeto
-- npm
-
-## Instalação, execução e validação
-
-Na raiz do repositório, instale as dependências:
-
-```bash
-npm install
+```sh
+npm run typecheck
+npm run lint
+npm test -- --maxWorkers=1
+npm run build
 ```
 
-Inicie o servidor de desenvolvimento:
+Os usuários fictícios estão em `src/infrastructure/mocks/users.ts`, com senha demonstrativa `demo1234`. Use `farmacia@demo.hospital`, `chefia@demo.hospital`, `cirurgiao@demo.hospital`, `cirurgiao2@demo.hospital` e `anestesista@demo.hospital` para percorrer os cenários. Novos cadastros não recebem cirurgias de outro profissional.
 
-```bash
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/feb4529f-1d55-471a-aa3c-8e1fee4e8962).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd Conciliacao-Cirurgica
+npm i
 npm run dev
 ```
 
-Verifique os tipos TypeScript:
-
-```bash
-npx tsc --noEmit
-```
-
-Execute a suíte de testes:
-
-```bash
-npm run test
-```
-
-A suíte documentada contém **22 arquivos e 120 testes**. Relatórios técnicos de execução estão disponíveis em [`docs/execucao/`](docs/execucao/).
-
-## Padrão de commits
-
-Use **Conventional Commits** para os próximos commits, com um tipo curto e uma descrição objetiva:
-
-- `feat:` nova funcionalidade
-- `fix:` correção
-- `docs:` documentação
-- `refactor:` reorganização interna sem mudança funcional intencional
-- `test:` inclusão ou ajuste de testes
-
-Exemplo: `docs: atualiza documentação da arquitetura`.
+O servidor imprime `http://localhost:8081/` no terminal. Execute o comando nesta pasta do projeto. Se a porta já estiver ocupada por uma execução anterior, encerre aquela execução com `Ctrl+C` antes de iniciar novamente. Para escolher outra porta, use `npm run dev -- --port 8082`.
