@@ -19,7 +19,7 @@ describe("Autenticação demonstrativa", () => {
     session.restore();
     expect(session.get()).toEqual(user);
     expect(homeFor(user.role)).toBe(
-      ["cirurgiao", "anestesista", "medico", "enfermagem_circulante", "chefia_enfermagem"].includes(
+      ["cirurgiao", "anestesista", "medico", "enfermagem_circulante"].includes(
         user.role,
       )
         ? "/minhas-cirurgias"

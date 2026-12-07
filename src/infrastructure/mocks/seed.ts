@@ -20,11 +20,8 @@ export const ANESTHETISTS = [
   { id: "ane-02", name: "Dr. Eduardo Kato" },
 ];
 export const NURSES = [
-  "Enf. Patrícia Lopes",
-  "Enf. Bruno Castro",
-  "Enf. Larissa Nogueira",
-  "Enf. Diego Fontes",
-  "Enf. Camila Rocha",
+  "Enf. Mariana Costa",
+  "Enf. Lucas Prado",
 ];
 const CIRCULATING_NURSE_IDS = new Map(
   NURSES.map((name, index) => [name, `circ-${String(index + 1).padStart(2, "0")}`]),
@@ -170,17 +167,19 @@ export function buildSeed(): ConciliationSnapshot {
           // Keep the seeded rand() call for sequence compatibility, while guaranteeing
           // one demo surgery for each of the five circulating nurse accounts.
           const randomizedNurseName = pick(NURSES);
-          const nurseName =
-            seq <= 2 ? NURSES[0]! : seq <= NURSES.length ? NURSES[seq - 1]! : randomizedNurseName;
+          const nurseName = seq <= NURSES.length ? NURSES[seq - 1]! : randomizedNurseName;
           const circulatingNurseId = CIRCULATING_NURSE_IDS.get(nurseName);
+          const additionalNurseId = circulatingNurseId === "circ-01" ? "circ-02" : "circ-01";
           return {
-            nurseName,
+            circulatingNurseName: nurseName,
             ...(circulatingNurseId
-              ? { circulatingNurseId, circulatingNurseIds: [circulatingNurseId] }
+              ? {
+                  circulatingNurseId,
+                  ...(seq % 7 === 0 ? { nurseIds: [additionalNurseId] } : {}),
+                }
               : {}),
           };
         })(),
-        headNurseId: "u-head-nurse",
         room: pick(ROOMS),
         // Derived from seq (not rand) so the rest of the seed stays identical.
         patientName: `${PATIENT_FIRST[(seq * 7) % PATIENT_FIRST.length]} ${PATIENT_LAST[(seq * 3) % PATIENT_LAST.length]} ${PATIENT_LAST[(seq * 11 + 4) % PATIENT_LAST.length]}`,
@@ -202,7 +201,7 @@ export function buildSeed(): ConciliationSnapshot {
             surgeryType: surgery.procedure,
             surgeonId: surgery.surgeonId,
             surgeonName: surgery.surgeonName,
-            nurseName: surgery.nurseName,
+            nurseName: surgery.circulatingNurseName,
             room: surgery.room,
             itemName: it.name,
             category: it.category,

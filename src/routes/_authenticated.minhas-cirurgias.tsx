@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/minhas-cirurgias")({
   }),
   component: () => (
     <RoleGate
-      allow={["medico", "cirurgiao", "anestesista", "enfermagem_circulante", "chefia_enfermagem"]}
+      allow={["medico", "cirurgiao", "anestesista", "enfermagem_circulante"]}
     >
       <MySurgeries />
     </RoleGate>
@@ -74,7 +74,7 @@ function MySurgeries() {
   const role = user?.role ?? "medico";
   const clinicalRole = user && isClinicalRole(user.role) ? user.role : undefined;
   const isCirculatingNurse = user?.role === "enfermagem_circulante";
-  const isNursingProfile = isCirculatingNurse || user?.role === "chefia_enfermagem";
+  const isNursingProfile = isCirculatingNurse;
   const pid = professionalIdOf(user);
   // Only surgeries linked to the signed-in professional, in their own role.
   const mine = useMemo(

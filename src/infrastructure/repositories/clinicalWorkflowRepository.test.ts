@@ -12,7 +12,7 @@ const surgery: Surgery = {
   surgeonName: "Doctor",
   anesthetistId: "anesthetist-1",
   anesthetistName: "Anesthetist",
-  nurseName: "Nurse",
+  circulatingNurseName: "Nurse",
   room: "1",
   patientName: "Patient",
   patientBirthDate: "1980-01-01",

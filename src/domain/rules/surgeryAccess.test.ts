@@ -15,16 +15,26 @@ describe("linked surgery access", () => {
 
     expect(circ01.role).toBe("enfermagem_circulante");
     expect(mine.length).toBeGreaterThan(0);
-    expect(mine.every((surgery) => surgery.circulatingNurseId === "circ-01")).toBe(true);
+    expect(
+      mine.every(
+        (surgery) =>
+          surgery.circulatingNurseId === "circ-01" || surgery.nurseIds?.includes("circ-01"),
+      ),
+    ).toBe(true);
     expect(theirs.length).toBeGreaterThan(0);
-    expect(mine.some((surgery) => surgery.circulatingNurseId === "circ-02")).toBe(false);
+    const circ02Only = surgeries.filter(
+      (surgery) =>
+        surgery.circulatingNurseId === "circ-02" && !surgery.nurseIds?.includes("circ-01"),
+    );
+    expect(circ02Only.length).toBeGreaterThan(0);
+    expect(circ02Only.every((surgery) => !mine.includes(surgery))).toBe(true);
   });
 
   it("keeps circulating nursing linked but outside clinical verification roles", () => {
     expect(isClinicalRole("enfermagem_circulante")).toBe(false);
     expect(isLinkedSurgeryRole("enfermagem_circulante")).toBe(true);
     expect(isLinkedSurgeryRole("medico")).toBe(true);
-    expect(isLinkedSurgeryRole("chefia_enfermagem")).toBe(true);
+    expect(isLinkedSurgeryRole("chefia")).toBe(false);
   });
 
   it("shows an anesthetist only the surgeries assigned to that anesthetist account", () => {
@@ -39,21 +49,20 @@ describe("linked surgery access", () => {
     );
   });
 
-  it("links the same two reference surgeries to the demo nurse, head nurse, surgeon, and anesthetist", () => {
+  it("links a reference surgery to the demo nurse, surgeon, and anesthetist by their assigned ids", () => {
     const surgeries = buildSeed().surgeries;
     const nurse = DEMO_USERS.find((user) => user.circulatingNurseId === "circ-01")!;
-    const headNurse = DEMO_USERS.find((user) => user.role === "chefia_enfermagem")!;
     const surgeon = DEMO_USERS.find((user) => user.role === "cirurgiao")!;
     const anesthetist = DEMO_USERS.find((user) => user.role === "anestesista")!;
     const shared = surgeries.filter((surgery) =>
-      [nurse, headNurse, surgeon, anesthetist].every((user) =>
+      [nurse, surgeon, anesthetist].every((user) =>
         isSurgeryLinkedToUser(surgery, user),
       ),
     );
 
-    expect(shared.length).toBeGreaterThanOrEqual(2);
+    expect(shared.length).toBeGreaterThanOrEqual(1);
     const workflow = createClinicalWorkflowRepository(shared);
-    for (const surgery of shared.slice(0, 2)) {
+    for (const surgery of shared) {
       expect(workflow.getScans(surgery.id, "enfermagem").length).toBeGreaterThan(0);
       expect(workflow.getScans(surgery.id, "anestesia").length).toBeGreaterThan(0);
     }

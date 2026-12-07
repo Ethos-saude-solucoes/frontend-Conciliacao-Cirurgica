@@ -24,7 +24,7 @@ import type { ClinicalWorkflowRepository } from "@/domain/repositories/Conciliat
 const SYNC_INTERVAL_MS = 10_000;
 
 export function canViewNursingScans(role: Role) {
-  return ["chefia", "chefia_enfermagem", "enfermagem_circulante", "medico", "cirurgiao"].includes(
+  return ["chefia", "enfermagem_circulante", "medico", "cirurgiao"].includes(
     role,
   );
 }
@@ -40,7 +40,7 @@ export function NursingScansPanel({
   surgery,
   user,
   repository = clinicalWorkflowRepository,
-  canAddObservations = ["enfermagem_circulante", "chefia_enfermagem", "chefia"].includes(user.role),
+  canAddObservations = ["enfermagem_circulante", "chefia"].includes(user.role),
 }: {
   surgery: Surgery;
   user: User;
@@ -185,7 +185,7 @@ export function NursingScansPanel({
                       <Table.Td ta="right" fw={700} style={{ whiteSpace: "nowrap" }}>
                         {item.quantidade} {item.unidadeMedida}
                       </Table.Td>
-                      <Table.Td style={{ maxWidth: 420, whiteSpace: "normal" }}>
+                      <Table.Td ta="left" pl="xl" style={{ maxWidth: 420, whiteSpace: "normal" }}>
                         <Stack gap="xs">
                           {item.observations.length === 0 ? (
                             <Text size="xs" c="dimmed">

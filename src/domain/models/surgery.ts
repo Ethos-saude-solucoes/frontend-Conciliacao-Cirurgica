@@ -22,11 +22,8 @@ export interface Surgery {
   anesthetistIds?: readonly string[];
   anesthetistId: string;
   anesthetistName: string;
-  circulatingNurseId?: string;
-  circulatingNurseIds?: readonly string[];
-  headNurseId?: string;
-  nurseId?: string; // a qual usuária aquela cirurgia pertence em minhas cirurgias
-  nurseName: string;
+  circulatingNurseId?: string; // a qual usuária aquela cirurgia pertence em minhas cirurgias
+  circulatingNurseName: string;
   nurseIds?: readonly string[]; //permite vincular circulantes adicionais para que todas as envolvidas enxerguem aquela cirurgia no seu perfil.
   room: string;
   patientName: string;
@@ -35,3 +32,8 @@ export interface Surgery {
   performed: boolean;
   items: UsedItem[];
 }
+
+/**
+ * Immutable snapshot of a divergence as originally identified.
+ * Never changes after creation; the analytical dashboard reads only this.
+ */

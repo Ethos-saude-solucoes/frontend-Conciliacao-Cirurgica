@@ -40,7 +40,6 @@ export const Route = createFileRoute("/_authenticated/cirurgias/$id")({
       allow={[
         "farmacia",
         "chefia",
-        "chefia_enfermagem",
         "enfermagem_circulante",
         "medico",
         "cirurgiao",

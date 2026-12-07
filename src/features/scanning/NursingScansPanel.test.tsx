@@ -26,7 +26,7 @@ describe("Nursing scans consultation", () => {
   it("limits nursing scan visibility to nursing and surgical profiles", () => {
     expect(canViewNursingScans("anestesista")).toBe(false);
     expect(canViewNursingScans("enfermagem_circulante")).toBe(true);
-    expect(canViewNursingScans("chefia_enfermagem")).toBe(true);
+    expect(canViewNursingScans("chefia")).toBe(true);
     expect(canViewNursingScans("cirurgiao")).toBe(true);
   });
 
@@ -93,7 +93,6 @@ describe("Nursing scans consultation", () => {
     expect(
       screen.queryByRole("button", { name: /editar|excluir|remover/i }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

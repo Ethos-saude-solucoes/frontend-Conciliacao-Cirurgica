@@ -57,7 +57,7 @@ describe("observações de enfermagem na tabela médica", () => {
         itemId: item.id,
         text: "Primeira observação",
         authorName: "Enfermeira Demo",
-        authorRole: "chefia_enfermagem",
+        authorRole: "chefia",
         createdAt: "2026-12-02T10:00:00.000Z",
       },
       {

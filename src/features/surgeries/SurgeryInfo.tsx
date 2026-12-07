@@ -71,7 +71,11 @@ export function SurgeryInfoCard({ surgery, status }: { surgery: Surgery; status:
         <Field icon={<DoorOpen size={18} />} label="Sala" value={surgery.room} />
         <Field icon={<Stethoscope size={18} />} label="Cirurgião" value={surgery.surgeonName} />
         <Field icon={<Syringe size={18} />} label="Anestesista" value={surgery.anesthetistName} />
-        <Field icon={<HeartPulse size={18} />} label="Enfermagem" value={surgery.nurseName} />
+        <Field
+          icon={<HeartPulse size={18} />}
+          label="Enfermagem"
+          value={surgery.circulatingNurseName}
+        />
       </SimpleGrid>
     </Card>
   );

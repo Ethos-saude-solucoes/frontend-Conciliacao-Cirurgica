@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/cirurgias/")({
 
 function SurgeryIndexPage() {
   const user = useSession();
-  if (user?.role === "enfermagem_circulante" || user?.role === "chefia_enfermagem") {
+  if (user?.role === "enfermagem_circulante") {
     return <Navigate to="/minhas-cirurgias" replace />;
   }
 

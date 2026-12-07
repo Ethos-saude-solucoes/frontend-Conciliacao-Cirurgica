@@ -1,33 +1,35 @@
 /** Internal key "cirurgiao" is kept for compatibility; it is shown as "Profissional médico". */
 export type Role =
-  | "farmacia"
-  | "chefia"
-  | "chefia_enfermagem"
-  | "enfermagem_circulante"
-  | "medico"
-  | "cirurgiao"
-  | "anestesista";
+  "farmacia" | "chefia" | "enfermagem_circulante" | "medico" | "cirurgiao" | "anestesista";
 
 /** Roles that review surgeries they are linked to (Minhas cirurgias / Conferência). */
-
 export type ClinicalRole = "medico" | "cirurgiao" | "anestesista";
 
 export const CLINICAL_ROLES: readonly ClinicalRole[] = ["medico", "cirurgiao", "anestesista"];
-
-export type LinkedSurgeryRole = ClinicalRole | "enfermagem_circulante" | "chefia_enfermagem";
 
 export function isClinicalRole(role: Role): role is ClinicalRole {
   return role === "medico" || role === "cirurgiao" || role === "anestesista";
 }
 
+/** Perfis que visualizam apenas as cirurgias vinculadas ao próprio cadastro ("Minhas cirurgias"). */
+export type LinkedSurgeryRole = ClinicalRole | "enfermagem_circulante";
+
+/** Lista imutável dos perfis restritos ao escopo das próprias cirurgias. */
+export const LINKED_SURGERY_ROLES: readonly LinkedSurgeryRole[] = [
+  "medico",
+  "cirurgiao",
+  "anestesista",
+  "enfermagem_circulante",
+];
+
+/** Verifica se o perfil do usuário tem acesso restrito às cirurgias vinculadas a ele. */
 export function isLinkedSurgeryRole(role: Role): role is LinkedSurgeryRole {
-  return isClinicalRole(role) || role === "enfermagem_circulante" || role === "chefia_enfermagem";
+  return isClinicalRole(role) || role === "enfermagem_circulante";
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
   farmacia: "Farmácia",
   chefia: "Chefia de Enfermagem",
-  chefia_enfermagem: "Chefia de Enfermagem",
   enfermagem_circulante: "Enfermagem Circulante",
   medico: "Profissional Médico",
   cirurgiao: "Profissional Médico",

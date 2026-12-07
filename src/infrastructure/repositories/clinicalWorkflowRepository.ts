@@ -173,7 +173,6 @@ export function createClinicalWorkflowRepository(
   const appendObservation = (observation: NursingScanObservation) => {
     if (
       observation.authorRole !== "enfermagem_circulante" &&
-      observation.authorRole !== "chefia_enfermagem" &&
       observation.authorRole !== "chefia"
     ) {
       throw new Error("This role cannot add nursing scan observations.");

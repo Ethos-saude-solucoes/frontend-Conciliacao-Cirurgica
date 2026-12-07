@@ -15,7 +15,7 @@ export const surgery: Surgery = {
   surgeonIds: ["a", "b"],
   anesthetistId: "c",
   anesthetistName: "Anestesista C",
-  nurseName: "Enfermagem",
+  circulatingNurseName: "Enfermagem",
   room: "Sala 1",
   patientName: "Paciente fictício",
   patientBirthDate: "1980-01-01",

@@ -33,7 +33,7 @@ type Key =
   | "procedure"
   | "scheduledAt"
   | "surgeonName"
-  | "nurseName"
+  | "circulatingNurseName"
   | "room"
   | "indicator"
   | "pending";
@@ -69,7 +69,7 @@ export function SurgeryList() {
         const day = s.scheduledAt.slice(0, 10);
         if (
           term &&
-          !`${s.code} ${s.procedure} ${s.surgeonName} ${s.nurseName}`.toLowerCase().includes(term)
+          !`${s.code} ${s.procedure} ${s.surgeonName} ${s.circulatingNurseName}`.toLowerCase().includes(term)
         )
           return false;
         if (from && day < from) return false;
@@ -201,7 +201,7 @@ export function SurgeryList() {
                   <Table.Td>{s.procedure}</Table.Td>
                   <Table.Td>{formatDateTime(s.scheduledAt)}</Table.Td>
                   <Table.Td>{s.surgeonName}</Table.Td>
-                  <Table.Td>{s.nurseName}</Table.Td>
+                  <Table.Td>{s.circulatingNurseName}</Table.Td>
                   <Table.Td>{s.room}</Table.Td>
                   <Table.Td>
                     <OperationalBadge value={indicator} />
