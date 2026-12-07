@@ -20,7 +20,6 @@ import { useState, useSyncExternalStore } from "react";
 import { clinicalWorkflowRepository } from "@/infrastructure/repositories";
 import { SaepFormDialog } from "@/features/saep/SaepFormDialog";
 import { SignOutDialog } from "@/features/signout/SignOutDialog";
-import { TasySubmissionPanel } from "@/features/tasy/TasySubmissionPanel";
 import { canViewNursingScans, NursingScansPanel } from "@/features/scanning/NursingScansPanel";
 import { AnesthesiaScansTable } from "@/features/scanning/AnesthesiaScansTable";
 
@@ -159,9 +158,6 @@ function SurgeryDetail() {
           onClose={() => setSignOutOpen(false)}
         />
       )}
-      {(user?.role === "chefia" ||
-        user?.role === "enfermagem_circulante" ||
-        user?.role === "medico") && <TasySubmissionPanel surgery={surgery} user={user} />}
       <DivergenceTable
         occurrences={occurrencesOf(surgery.id, occurrences)}
         resolutions={resolutions}
