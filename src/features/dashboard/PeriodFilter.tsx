@@ -7,9 +7,11 @@ import { BrDateInput } from "@/shared/ui/BrDateInput";
 export function PeriodFilter({
   value,
   onChange,
+  onReset,
 }: {
   value: DashboardFilters;
   onChange: (f: DashboardFilters) => void;
+  onReset?: () => void;
 }) {
   return (
     <Card mb="lg" p="md">
@@ -28,7 +30,14 @@ export function PeriodFilter({
             onChange={(v) => onChange({ ...value, to: v || null })}
           />
         </div>
-        <Button variant="subtle" leftSection={<X size={14} />} onClick={() => onChange({})}>
+        <Button
+          variant="subtle"
+          leftSection={<X size={14} />}
+          onClick={() => {
+            onChange({});
+            onReset?.();
+          }}
+        >
           Limpar filtros
         </Button>
       </Group>

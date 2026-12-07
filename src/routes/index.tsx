@@ -1,24 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Divider,
-  Group,
-  PasswordInput,
-  Stack,
-  Text,
-  TextInput,
-  UnstyledButton,
-  Paper,
-  Badge,
-} from "@mantine/core";
+import { Alert, Anchor, Button, Group, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { AlertCircle, LogIn } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { isClinicalRole, ROLE_LABEL } from "@/domain/models/types";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { homeFor, session } from "@/features/auth/session";
-import { DEMO_PASSWORD, DEMO_USERS } from "@/infrastructure/mocks/users";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -106,39 +91,6 @@ function LoginPage() {
           </Button>
         </Stack>
       </form>
-      <Divider my="lg" label="Usuários de demonstração" labelPosition="center" />
-      <Stack gap="xs">
-        {DEMO_USERS.map((u) => (
-          <UnstyledButton
-            key={u.id}
-            onClick={() => {
-              setEmail(u.email);
-              setPassword(DEMO_PASSWORD);
-              setErrors({});
-              setFailed(false);
-            }}
-          >
-            <Paper withBorder p="sm" radius="md">
-              <Group justify="space-between" wrap="nowrap">
-                <Stack gap={0}>
-                  <Text size="sm" fw={600}>
-                    {u.name}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {u.email}
-                  </Text>
-                </Stack>
-                <Badge color={isClinicalRole(u.role) ? "ethosGreen" : "ethos"}>
-                  {ROLE_LABEL[u.role]}
-                </Badge>
-              </Group>
-            </Paper>
-          </UnstyledButton>
-        ))}
-        <Text size="xs" c="dimmed" ta="center">
-          Senha de demonstração: <b>{DEMO_PASSWORD}</b>
-        </Text>
-      </Stack>
     </AuthLayout>
   );
 }

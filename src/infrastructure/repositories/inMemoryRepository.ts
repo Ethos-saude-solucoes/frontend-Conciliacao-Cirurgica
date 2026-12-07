@@ -27,7 +27,7 @@ const storedRecords = z.object({
   verifications: z.array(
     z.object({
       surgeryId: z.string().min(1),
-      role: z.enum(["cirurgiao", "anestesista"]),
+      role: z.enum(["cirurgiao", "medico", "anestesista"]),
       professionalId: z.string().min(1),
       verifiedAt: z.string().min(1),
     }),

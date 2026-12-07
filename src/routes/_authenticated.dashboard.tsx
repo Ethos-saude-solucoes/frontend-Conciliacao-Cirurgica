@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Alert,
   Button,
   Card,
   Group,
@@ -12,7 +11,7 @@ import {
   Text,
   ThemeIcon,
 } from "@mantine/core";
-import { FlaskConical, Info, Package, Sigma } from "lucide-react";
+import { FlaskConical, Package, Sigma } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { computeDashboard, MONTHS, type DashboardFilters } from "@/domain/rules/analytics";
 import { PeriodFilter } from "@/features/dashboard/PeriodFilter";
@@ -114,12 +113,8 @@ function Dashboard() {
       <PageHeader
         eyebrow="Analítico"
         title="Dashboard de divergências"
-        description="Indicadores calculados exclusivamente sobre as ocorrências originais identificadas."
+        description="Indicadores calculados exclusivamente sobre as ocorrências originais identificadas. Verificações, saldos e conferências não alteram estes indicadores."
       />
-      <Alert color="ethos" icon={<Info size={16} />} mb="lg" variant="light">
-        Verificações, saldos e conferências não alteram estes indicadores. Utiliza-se
-        provisoriamente a data original da cirurgia como referência temporal.
-      </Alert>
       <PeriodFilter value={filters} onChange={setFilters} />
 
       <SimpleGrid cols={{ base: 1, md: 3 }} mb="lg">
@@ -169,7 +164,7 @@ function Dashboard() {
           <ChartCard code="G03" title="Ocorrências por tipo de cirurgia">
             <HorizontalBars data={result.g03} color={CHART_COLORS.primary} />
           </ChartCard>
-          <ChartCard code="G04" title="Ocorrências por cirurgião">
+          <ChartCard code="G04" title="Ocorrências por profissional de cirurgia">
             <HorizontalBars data={result.g04} color={CHART_COLORS.green} />
           </ChartCard>
           <ChartCard code="G05" title="Ocorrências por profissional de enfermagem">

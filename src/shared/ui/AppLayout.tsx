@@ -22,9 +22,9 @@ import {
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { isClinicalRole, ROLE_LABEL, type User } from "@/domain/models/types";
-import { RowIntensitySelector } from "./RowIntensity";
+import { useEffect, useState, type ReactNode } from "react";
+import { isLinkedSurgeryRole, ROLE_LABEL, type User } from "@/domain/models/types";
+import { applyRowIntensity } from "@/shared/theme/rowTones";
 import { session } from "@/features/auth/session";
 import { BrandLogos } from "./Brand";
 
@@ -44,12 +44,15 @@ const SURGEON_NAV: NavItem[] = [
 ];
 
 export function AppLayout({ user, children }: { user: User; children: ReactNode }) {
+  useEffect(() => {
+    applyRowIntensity(isLinkedSurgeryRole(user.role) ? "leve" : "atual");
+  }, [user.role]);
   const [expanded, setExpanded] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const items = isClinicalRole(user.role)
+  const items = isLinkedSurgeryRole(user.role)
     ? SURGEON_NAV
-    : STAFF_NAV.filter((item) => user.role !== "farmacia" || item.to !== "/historico");
+    : STAFF_NAV.filter((item) => item.to !== "/historico");
   const initials = user.name
     .replace(/^(Dra?\.)\s/, "")
     .split(" ")
@@ -59,7 +62,8 @@ export function AppLayout({ user, children }: { user: User; children: ReactNode 
   const isActive = (to: string) =>
     pathname.startsWith(to) ||
     (to === "/cirurgias" && pathname.startsWith("/cirurgias")) ||
-    (to === "/minhas-cirurgias" && pathname.startsWith("/conferencia"));
+    (to === "/minhas-cirurgias" &&
+      (pathname.startsWith("/conferencia") || pathname.startsWith("/cirurgias/")));
 
   return (
     <AppShell
@@ -86,7 +90,6 @@ export function AppLayout({ user, children }: { user: User; children: ReactNode 
             </Text>
           </Group>
           <Group gap="sm" wrap="nowrap">
-            <RowIntensitySelector />
             <Badge color="ethosGreen" leftSection={<ShieldCheck size={12} />} visibleFrom="lg">
               Ambiente de demonstração
             </Badge>

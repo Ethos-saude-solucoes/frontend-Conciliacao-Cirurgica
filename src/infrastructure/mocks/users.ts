@@ -7,6 +7,20 @@ export const DEMO_USERS: User[] = [
   { id: "u-farm", name: "Ana Ribeiro", email: "farmacia@demo.hospital", role: "farmacia" },
   { id: "u-chef", name: "Carla Mendes", email: "chefia@demo.hospital", role: "chefia" },
   {
+    id: "u-ecirc",
+    name: "Enf. Mariana Costa",
+    email: "circulante@demo.hospital",
+    role: "enfermagem_circulante",
+    circulatingNurseId: "circ-01",
+  },
+  {
+    id: "u-ecirc2",
+    name: "Enf. Lucas Prado",
+    email: "circulante2@demo.hospital",
+    role: "enfermagem_circulante",
+    circulatingNurseId: "circ-02",
+  },
+  {
     id: "u-cir",
     name: "Dr. Rafael Moreira",
     email: "cirurgiao@demo.hospital",

@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { SurgeryList } from "@/features/surgeries/SurgeryList";
+import { useSession } from "@/features/auth/session";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { RoleGate } from "@/shared/ui/States";
 
@@ -15,14 +16,23 @@ export const Route = createFileRoute("/_authenticated/cirurgias/")({
       },
     ],
   }),
-  component: () => (
+  component: SurgeryIndexPage,
+});
+
+function SurgeryIndexPage() {
+  const user = useSession();
+  if (user?.role === "enfermagem_circulante") {
+    return <Navigate to="/minhas-cirurgias" replace />;
+  }
+
+  return (
     <RoleGate allow={["farmacia", "chefia"]}>
       <PageHeader
         eyebrow="Operacional"
         title="Cirurgias"
-        description="Acompanhe as cirurgias e identifique divergências pendentes de materiais e medicamentos."
+        description="Acompanhe cirurgias e identifique divergencias pendentes de materiais e medicamentos."
       />
       <SurgeryList />
     </RoleGate>
-  ),
-});
+  );
+}

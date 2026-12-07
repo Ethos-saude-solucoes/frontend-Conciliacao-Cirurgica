@@ -13,10 +13,12 @@ export function DivergenceTable({
   resolutions,
   canResolve,
   professional,
+  showHistory = true,
 }: {
   occurrences: readonly OriginalOccurrence[];
   resolutions: readonly Resolution[];
   canResolve: boolean;
+  showHistory?: boolean;
   professional?: string | undefined;
 }) {
   const [resolving, setResolving] = useState<OriginalOccurrence | null>(null);
@@ -48,7 +50,7 @@ export function DivergenceTable({
                 <Table.Th>Categoria</Table.Th>
                 <Table.Th ta="right">Pendente</Table.Th>
                 <Table.Th>Situação</Table.Th>
-                <Table.Th ta="right">Ações</Table.Th>
+                {(canResolve || showHistory) && <Table.Th ta="right">Ações</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -67,30 +69,34 @@ export function DivergenceTable({
                     <Table.Td>
                       <DivergenceBadge value={b.status} />
                     </Table.Td>
-                    <Table.Td>
-                      <Group gap={6} wrap="nowrap" justify="flex-end">
-                        <Button
-                          size="xs"
-                          variant="default"
-                          leftSection={<History size={14} />}
-                          onClick={() => setHistory(o)}
-                          aria-label={`Histórico de verificações de ${o.id}`}
-                        >
-                          Histórico
-                        </Button>
-                        {canResolve && (
-                          <Button
-                            size="xs"
-                            leftSection={<CheckSquare size={14} />}
-                            disabled={b.pending === 0}
-                            onClick={() => setResolving(o)}
-                            aria-label={`Verificar ${o.id}`}
-                          >
-                            Verificar
-                          </Button>
-                        )}
-                      </Group>
-                    </Table.Td>
+                    {(canResolve || showHistory) && (
+                      <Table.Td>
+                        <Group gap={6} wrap="nowrap" justify="flex-end">
+                          {showHistory && (
+                            <Button
+                              size="xs"
+                              variant="default"
+                              leftSection={<History size={14} />}
+                              onClick={() => setHistory(o)}
+                              aria-label={`Histórico de verificações de ${o.id}`}
+                            >
+                              Histórico
+                            </Button>
+                          )}
+                          {canResolve && (
+                            <Button
+                              size="xs"
+                              leftSection={<CheckSquare size={14} />}
+                              disabled={b.pending === 0}
+                              onClick={() => setResolving(o)}
+                              aria-label={`Verificar ${o.id}`}
+                            >
+                              Verificar
+                            </Button>
+                          )}
+                        </Group>
+                      </Table.Td>
+                    )}
                   </Table.Tr>
                 );
               })}
@@ -106,11 +112,13 @@ export function DivergenceTable({
           onClose={() => setResolving(null)}
         />
       )}
-      <ResolutionHistoryModal
-        occurrence={history}
-        resolutions={resolutions}
-        onClose={() => setHistory(null)}
-      />
+      {showHistory && (
+        <ResolutionHistoryModal
+          occurrence={history}
+          resolutions={resolutions}
+          onClose={() => setHistory(null)}
+        />
+      )}
     </Card>
   );
 }

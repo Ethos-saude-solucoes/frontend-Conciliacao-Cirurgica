@@ -13,7 +13,7 @@ import {
 import { ClipboardCheck, Eye, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
-  isLinkedTo,
+  isSurgeryLinkedToUser,
   pendingDivergenceCount,
   professionalIdOf,
   surgeonState,
@@ -29,6 +29,7 @@ import { EmptyState, RoleGate } from "@/shared/ui/States";
 import { SurgeonStateBadge } from "@/shared/ui/StatusBadges";
 import { SortableTh, type SortState } from "@/shared/ui/SortableTh";
 import { compareValues } from "@/shared/lib/sort";
+import { NursingSurgeriesTable } from "@/features/surgeries/NursingSurgeriesTable";
 
 export const Route = createFileRoute("/_authenticated/minhas-cirurgias")({
   head: () => ({
@@ -48,7 +49,9 @@ export const Route = createFileRoute("/_authenticated/minhas-cirurgias")({
     ],
   }),
   component: () => (
-    <RoleGate allow={["cirurgiao", "anestesista"]}>
+    <RoleGate
+      allow={["medico", "cirurgiao", "anestesista", "enfermagem_circulante"]}
+    >
       <MySurgeries />
     </RoleGate>
   ),
@@ -68,21 +71,27 @@ function MySurgeries() {
     dir: "desc",
   });
 
-  const role = user && isClinicalRole(user.role) ? user.role : "cirurgiao";
+  const role = user?.role ?? "medico";
+  const clinicalRole = user && isClinicalRole(user.role) ? user.role : undefined;
+  const isCirculatingNurse = user?.role === "enfermagem_circulante";
+  const isNursingProfile = isCirculatingNurse;
   const pid = professionalIdOf(user);
   // Only surgeries linked to the signed-in professional, in their own role.
   const mine = useMemo(
     () =>
       surgeries
-        .filter((s) => isLinkedTo(s, role, pid))
+        .filter((s) => user !== null && isSurgeryLinkedToUser(s, user))
         .map((s) => ({
           s,
-          state: surgeonState(s, occurrences, resolutions, verifications, role, pid!),
+          state:
+            clinicalRole && pid
+              ? surgeonState(s, occurrences, resolutions, verifications, clinicalRole, pid)
+              : undefined,
           pending: pendingDivergenceCount(s.id, occurrences, resolutions),
           total: occurrences.filter((o) => o.surgeryId === s.id).length,
         }))
         .sort((a, b) => b.s.scheduledAt.localeCompare(a.s.scheduledAt)),
-    [surgeries, occurrences, resolutions, verifications, role, pid],
+    [surgeries, occurrences, resolutions, verifications, user, clinicalRole, pid],
   );
 
   const filtered = useMemo(() => {
@@ -122,7 +131,11 @@ function MySurgeries() {
       <PageHeader
         eyebrow={ROLE_LABEL[role]}
         title="Minhas cirurgias"
-        description="Consulte seus procedimentos e realize a conferência dos materiais utilizados."
+        description={
+          isCirculatingNurse
+            ? "Acesse somente cirurgias vinculadas ao seu cadastro e os registros assistenciais."
+            : "Consulte seus procedimentos e realize a conferencia dos materiais utilizados."
+        }
       />
       <Card p={{ base: "md", sm: 22 }} style={{ minWidth: 0 }}>
         <div className="list-filters">
@@ -147,6 +160,7 @@ function MySurgeries() {
               size="xs"
               leftSection={<X size={14} />}
               onClick={() => {
+                setSort({ key: "scheduledAt", dir: "desc" });
                 setQ("");
                 setFrom("");
                 setTo("");
@@ -163,6 +177,24 @@ function MySurgeries() {
             title="Nenhuma cirurgia encontrada"
             description="Ajuste a pesquisa ou o período."
           />
+        ) : isNursingProfile ? (
+          <NursingSurgeriesTable
+            surgeries={visible.map(({ s }) => s)}
+            renderAction={(surgery) => (
+              <Button
+                renderRoot={(props) => (
+                  <Link to="/cirurgias/$id" params={{ id: surgery.id }} {...props} />
+                )}
+                size="xs"
+                w={132}
+                variant="light"
+                color="ethos"
+                leftSection={<Eye size={14} />}
+              >
+                Ver detalhes
+              </Button>
+            )}
+          />
         ) : (
           <Table.ScrollContainer
             minWidth={900}
@@ -176,52 +208,68 @@ function MySurgeries() {
                   <Table.Th>Procedimento</Table.Th>
                   <Table.Th>Data e horário</Table.Th>
                   <Table.Th>Sala</Table.Th>
-                  <Table.Th>Situação</Table.Th>
-                  <SortableTh
-                    k="pending"
-                    sort={sort}
-                    onSort={(next) => {
-                      setSort(next);
-                      setPage(1);
-                    }}
-                  >
-                    Divergências
-                  </SortableTh>
+                  {!isCirculatingNurse && <Table.Th>Situacao</Table.Th>}
+                  {!isCirculatingNurse && (
+                    <SortableTh
+                      k="pending"
+                      sort={sort}
+                      onSort={(next) => {
+                        setSort(next);
+                        setPage(1);
+                      }}
+                    >
+                      Divergencias
+                    </SortableTh>
+                  )}
                   <Table.Th>Ação</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
                 {visible.map(({ s, state, pending, total }) => (
-                  <Table.Tr key={s.id} className={`row-${SURGEON_TONE[state]}`}>
+                  <Table.Tr
+                    key={s.id}
+                    {...(state ? { className: `row-${SURGEON_TONE[state]}` } : {})}
+                  >
                     <Table.Td fw={700} c="ethos.9">
                       {s.code}
                     </Table.Td>
                     <Table.Td>{s.procedure}</Table.Td>
                     <Table.Td>{formatDateTime(s.scheduledAt)}</Table.Td>
                     <Table.Td>{s.room}</Table.Td>
-                    <Table.Td>
-                      <SurgeonStateBadge value={state} />
-                    </Table.Td>
-                    <Table.Td>
-                      {total === 0 ? (
-                        <Text size="sm" c="dimmed">
-                          —
-                        </Text>
-                      ) : (
-                        <Badge
-                          color={pending > 0 ? "red" : "gray"}
-                          variant={pending > 0 ? "filled" : "light"}
-                        >
-                          {pending} pendente(s) de {total}
-                        </Badge>
-                      )}
-                    </Table.Td>
+                    {!isCirculatingNurse && (
+                      <>
+                        <Table.Td>{state && <SurgeonStateBadge value={state} />}</Table.Td>
+                        <Table.Td>
+                          {total === 0 ? (
+                            <Text size="sm" c="dimmed">
+                              -
+                            </Text>
+                          ) : (
+                            <Badge
+                              color={pending > 0 ? "red" : "gray"}
+                              variant={pending > 0 ? "filled" : "light"}
+                            >
+                              {pending} pendente(s) de {total}
+                            </Badge>
+                          )}
+                        </Table.Td>
+                      </>
+                    )}
                     <Table.Td style={{ whiteSpace: "nowrap" }}>
                       <Button
                         renderRoot={(props) => (
-                          <Link to="/conferencia/$id" params={{ id: s.id }} {...props} />
+                          <Link
+                            to={
+                              !isCirculatingNurse && pending === 0
+                                ? "/conferencia/$id"
+                                : "/cirurgias/$id"
+                            }
+                            params={{ id: s.id }}
+                            {...props}
+                          />
                         )}
                         size="xs"
+                        w={132}
                         variant={state === "awaiting_verification" ? "filled" : "light"}
                         color={state === "awaiting_verification" ? "yellow" : "ethos"}
                         leftSection={

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { isClinicalRole, type Role, type User } from "@/domain/models/types";
+import { isLinkedSurgeryRole, type Role, type User } from "@/domain/models/types";
 import { DEMO_PASSWORD, DEMO_USERS } from "@/infrastructure/mocks/users";
 
 const KEY = "conciliacao:sessao";
@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function homeFor(role: Role) {
-  return isClinicalRole(role) ? "/minhas-cirurgias" : "/cirurgias";
+  return isLinkedSurgeryRole(role) ? "/minhas-cirurgias" : "/cirurgias";
 }
 
 export const session = {
@@ -57,7 +57,7 @@ export const session = {
       email: e,
       role,
       // New accounts must not inherit the surgeries of a different demo professional.
-      ...(role === "cirurgiao" ? { surgeonId: id } : {}),
+      ...(role === "cirurgiao" || role === "medico" ? { surgeonId: id } : {}),
       ...(role === "anestesista" ? { anesthetistId: id } : {}),
     };
     registered.push({ user, password });

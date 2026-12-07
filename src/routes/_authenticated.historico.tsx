@@ -74,6 +74,7 @@ function HistoryPage() {
         description="Registros conforme identificados originalmente. Verificações operacionais ficam no detalhamento de cada divergência."
       />
       <AnalyticsFilters
+        onReset={() => setSort({ key: "occurredAt", dir: "desc" })}
         value={filters}
         onChange={(f) => {
           setFilters(f);
