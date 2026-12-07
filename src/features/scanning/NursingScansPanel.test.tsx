@@ -78,12 +78,13 @@ describe("Nursing scans consultation", () => {
     fireEvent.change(textarea, { target: { value: "Material conferido" } });
     fireEvent.click(submit);
 
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(within(itemRow).getByText("Material conferido")).toBeInTheDocument();
     expect(within(itemRow).getByText(/Enfermeira Demo.*Enfermagem Circulante/)).toBeInTheDocument();
     expect(within(itemRow).getByText(/02\/12\/2026/)).toBeInTheDocument();
 
-    expect(screen.getAllByText("Material conferido")).toHaveLength(2);
-    expect(screen.getAllByText(/Enfermeira Demo.*Enfermagem Circulante/)).toHaveLength(2);
+    expect(screen.getAllByText("Material conferido")).toHaveLength(1);
+    expect(screen.getAllByText(/Enfermeira Demo.*Enfermagem Circulante/)).toHaveLength(1);
     expect(screen.getAllByText(/02\/12\/2026/).length).toBeGreaterThan(0);
     expect(repository.getWorkflowSnapshot().scanObservations).toMatchObject([
       { text: "Material conferido", authorName: nurse.name, authorRole: nurse.role },

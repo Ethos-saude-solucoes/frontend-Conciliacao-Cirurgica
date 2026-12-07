@@ -107,6 +107,7 @@ export function NursingScansPanel({
       });
       setDraft("");
       setObservationError("");
+      setSelectedItemId(null);
     } catch (error) {
       setObservationError(
         error instanceof Error ? error.message : "Não foi possível salvar a observação.",
@@ -168,7 +169,7 @@ export function NursingScansPanel({
                     <Table.Th>Item</Table.Th>
                     <Table.Th>Categoria</Table.Th>
                     <Table.Th ta="right">Quantidade</Table.Th>
-                    <Table.Th ta="center">Observação</Table.Th>
+                    <Table.Th ta="left" pl="xl">Observação</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
